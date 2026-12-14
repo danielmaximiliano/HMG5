@@ -2561,6 +2561,56 @@ HB_FUNC( IDEED_SETBYTES )
       memcpy( w, b + 2, m * sizeof( WCHAR ) );
       w[ m ] = 0;
    }
+   else if( n >= 2 && ( unsigned char ) b[ 0 ] == 0xFE && ( unsigned char ) b[ 1 ] == 0xFF )
+   {
+      nEnc = 3;
+      bBom = TRUE;
+      m = ( int ) ( ( n - 2 ) / 2 );
+      w = ( WCHAR * ) hb_xgrab( ( m + 1 ) * sizeof( WCHAR ) );
+      for( i = 0; i < ( HB_SIZE ) m; i++ )
+         w[ i ] = ( WCHAR ) ( ( ( unsigned char ) b[ 2 + i * 2 ] << 8 ) |
+                              ( unsigned char ) b[ 3 + i * 2 ] );
+      w[ m ] = 0;
+   }
+   else if( n >= 4 && ( n & 1 ) == 0 )
+   {
+      /* UTF-16 without a BOM: ASCII-oriented files have a zero byte in
+         every high-byte position.  Count both positions so the heuristic
+         also works when the first character is not ASCII. */
+      HB_SIZE sample = n < 512 ? n : 512, zEven = 0, zOdd = 0;
+      for( i = 0; i < sample; i++ )
+      {
+         if( b[ i ] == 0 )
+         {
+            if( ( i & 1 ) == 0 ) zEven++;
+            else zOdd++;
+         }
+      }
+      if( zOdd * 4 >= sample && zOdd > zEven + 1 )
+      {
+         /* Little endian: high bytes are at odd offsets. */
+         nEnc = 3;
+         bBom = FALSE;
+         m = ( int ) ( n / 2 );
+         w = ( WCHAR * ) hb_xgrab( ( m + 1 ) * sizeof( WCHAR ) );
+         memcpy( w, b, m * sizeof( WCHAR ) );
+         w[ m ] = 0;
+      }
+      else if( zEven * 4 >= sample && zEven > zOdd + 1 )
+      {
+         /* Big endian: high bytes are at even offsets. */
+         nEnc = 3;
+         bBom = FALSE;
+         m = ( int ) ( n / 2 );
+         w = ( WCHAR * ) hb_xgrab( ( m + 1 ) * sizeof( WCHAR ) );
+         for( i = 0; i < ( HB_SIZE ) m; i++ )
+            w[ i ] = ( WCHAR ) ( ( ( unsigned char ) b[ i * 2 ] << 8 ) |
+                                 ( unsigned char ) b[ 1 + i * 2 ] );
+         w[ m ] = 0;
+      }
+      else
+         w = NULL;
+   }
    else
    {
       for( i = 0; i < n; i++ )
@@ -2578,6 +2628,23 @@ HB_FUNC( IDEED_SETBYTES )
          n -= 3;
       }
       else if( bAscii )
+         nEnc = hb_parnidef( 3, 1 ) == 2 ? 2 : 1;
+      else if( MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS, b, ( int ) n, NULL, 0 ) > 0 )
+         nEnc = 1;
+      else
+         nEnc = 2;
+      w = ed_towide( b, n, nEnc == 1 ? CP_UTF8 : CP_ACP, &m );
+   }
+   if( ! w )
+   {
+      for( i = 0; i < n; i++ )
+      {
+         if( b[ i ] == 0 )
+            return;   /* binary */
+         if( ( unsigned char ) b[ i ] >= 0x80 )
+            bAscii = FALSE;
+      }
+      if( bAscii )
          nEnc = hb_parnidef( 3, 1 ) == 2 ? 2 : 1;
       else if( MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS, b, ( int ) n, NULL, 0 ) > 0 )
          nEnc = 1;
