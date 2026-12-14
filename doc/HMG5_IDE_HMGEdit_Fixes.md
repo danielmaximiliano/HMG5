@@ -18,6 +18,8 @@ The changes cover:
 
 `SaveString()` now returns the result of `HB_MEMOWRIT()`. Form and project saves report failures instead of silently continuing after a read-only, locked or unavailable file.
 
+Generated forms, reports and new modules use the same checked save path.
+
 ### Editor close respects Cancel
 
 The Close Editor command now asks whether modified documents should be saved before releasing the editor. Choosing Cancel keeps the editor and its buffers open.
@@ -52,6 +54,9 @@ The native editor now recognizes:
 The original byte order is retained when a UTF-16 document is saved, so a
 big-endian file is not silently rewritten as little-endian.
 
+The Harbour-side loader leaves NUL-containing files to the native decoder, so
+valid UTF-16 BE and BOM-less UTF-16 files are not rejected prematurely.
+
 ### End-of-line preservation
 
 Documents retain their original dominant line-ending style: CRLF, LF or CR. Saving a file no longer converts a pure LF or pure CR document unexpectedly. The status bar shows the active style.
@@ -73,6 +78,9 @@ The HMG documentation path is quoted before it is passed to Windows file handlin
 ### `.hbp` layout preservation
 
 When a project is saved, comments, options, blank lines and auxiliary entries remain grouped around their original modules instead of being moved to the end of the file. Quoted source paths remain quoted for hbmk2.
+
+The preserved blocks are matched by module name when saving, so sorting the
+project list cannot attach a comment or option block to another module.
 
 ## Editor performance and safety
 
@@ -102,6 +110,7 @@ Forms and Controls counts only real errors in its summary. Warnings remain visib
 - Report preview uses a timed idle sleep, so its 60-second timeout is real in GUI mode.
 - The stale build log is removed even when `BUILD64.BAT` is missing.
 - Debug builds no longer receive a duplicate `/d` switch.
+- `/cr` and `/ci` are no longer mistaken for the exact `/c` console switch.
 
 ## Verification
 
@@ -110,7 +119,7 @@ After each source change, `E:\HMG5\SOURCE\IDE_SourceCode\BuildIDE.bat` was execu
 - `E:\HMG5\IDE\IDE.exe`
 - `E:\HMG5\IDE\HMGEdit.exe`
 
-The corresponding changes were committed and pushed individually to the HMG5 repository. The final published commit for this maintenance series is `b6be036`.
+The corresponding changes were committed and pushed individually to the HMG5 repository. The final published commit for this maintenance series is `29613a6`.
 
 ## Compatibility notes
 
