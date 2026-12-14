@@ -1518,6 +1518,7 @@ PROCEDURE IDE_GridTest( cIn, cOut )
 //--------------------------------------------------------------------------
 // /gridtest: open, check, close; twice. One PASS/FAIL line each time in <out.txt>.
 LOCAL i, oErr
+MEMVAR _IDE_GridTestOut
 PUBLIC _IDE_GridTestOut := ""
    FOR i := 1 TO 2
       DEFINE TIMER Tmr_GridCheck OF Form_Main INTERVAL 200 ACTION IDE_GridTestCheck( i )
