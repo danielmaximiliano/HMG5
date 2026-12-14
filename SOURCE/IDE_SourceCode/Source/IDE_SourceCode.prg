@@ -39967,7 +39967,9 @@ PUBLIC cInclude			:= ''
 	c := HB_MEMOREAD ( cProjectFile )
 	o := IDE_HbpBuildText( c )
 
-	SaveString ( cProjectBaseName + '.hbp' , o )
+	If ! IDE_SaveGenerated( cProjectBaseName + '.hbp', o )
+		RETURN
+	EndIf
 
 	* Parameters definition ***********************************************
 
@@ -42566,7 +42568,9 @@ Local cReport
 
 	cReport := GenReport(.F.)
 
-	SaveString ( cCurrentReportFileName , cReport )
+	If ! IDE_SaveGenerated( cCurrentReportFileName, cReport )
+		RETURN
+	EndIf
 
 	_ReportBuilderActive := .F.
 
@@ -42575,11 +42579,11 @@ RETURN
 *-----------------------------------------------------------------------------*
 FUNCTION SaveString ( cFileName , cString, lUTF8 )
 *-----------------------------------------------------------------------------*
-   lUTF8 := NIL
+   HB_SYMBOL_UNUSED( lUTF8 )
 RETURN HB_MEMOWRIT ( cFileName, cString )
 
-STATIC FUNCTION IDE_SaveGenerated( cFileName, cString )
-   IF ! SaveString( cFileName, cString )
+STATIC FUNCTION IDE_SaveGenerated( cFileName, cString, lUTF8 )
+   IF ! SaveString( cFileName, cString, lUTF8 )
       MsgStop( 'No se pudo guardar:' + CRLF + cFileName, 'HMG-IDE' )
       RETURN .F.
    ENDIF
