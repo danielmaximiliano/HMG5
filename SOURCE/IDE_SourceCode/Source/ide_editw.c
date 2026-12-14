@@ -2578,7 +2578,7 @@ HB_FUNC( IDEED_SETCAPTION )
    }
 }
 
-/* IDEED_SETBYTES( hView, cFileBytes, nDefaultEnc ) -> { nEnc, lBOM, lCRLF, nEol } or NIL (binary file)
+/* IDEED_SETBYTES( hView, cFileBytes, nDefaultEnc ) -> { nEnc, lBOM, lCRLF, nEol, lBE } or NIL (binary file)
    nEnc: 1 UTF-8, 2 ANSI, 3 UTF-16 LE. nDefaultEnc: for a file of plain ASCII. */
 HB_FUNC( IDEED_SETBYTES )
 {
@@ -2586,7 +2586,7 @@ HB_FUNC( IDEED_SETBYTES )
    const char * b = hb_parcx( 2 );
    HB_SIZE n = hb_parclen( 2 ), i;
    int nEnc, m = 0, j, k;
-   BOOL bBom = FALSE, bAscii = TRUE, bCRLF;
+   BOOL bBom = FALSE, bBE = FALSE, bAscii = TRUE, bCRLF;
    LONG nCRLF = 0, nLF = 0, nCR = 0;
    int nEol;
    WCHAR * w;
@@ -2608,6 +2608,7 @@ HB_FUNC( IDEED_SETBYTES )
    {
       nEnc = 3;
       bBom = TRUE;
+      bBE = TRUE;
       m = ( int ) ( ( n - 2 ) / 2 );
       w = ( WCHAR * ) hb_xgrab( ( m + 1 ) * sizeof( WCHAR ) );
       for( i = 0; i < ( HB_SIZE ) m; i++ )
@@ -2644,6 +2645,7 @@ HB_FUNC( IDEED_SETBYTES )
          /* Big endian: high bytes are at even offsets. */
          nEnc = 3;
          bBom = FALSE;
+         bBE = TRUE;
          m = ( int ) ( n / 2 );
          w = ( WCHAR * ) hb_xgrab( ( m + 1 ) * sizeof( WCHAR ) );
          for( i = 0; i < ( HB_SIZE ) m; i++ )
@@ -2760,15 +2762,16 @@ HB_FUNC( IDEED_SETBYTES )
    ed_checkview( d );
    ed_highlight( d, TRUE );
 
-   a = hb_itemArrayNew( 4 );
+   a = hb_itemArrayNew( 5 );
    hb_arraySetNI( a, 1, nEnc );
    hb_arraySetL( a, 2, bBom );
    hb_arraySetL( a, 3, bCRLF );
    hb_arraySetNI( a, 4, nEol );
+   hb_arraySetL( a, 5, bBE );
    hb_itemReturnRelease( a );
 }
 
-/* IDEED_GETBYTES( hView, nEnc, lBOM, lCRLF, @lLossy, nEol ) -> cFileBytes
+/* IDEED_GETBYTES( hView, nEnc, lBOM, lCRLF, @lLossy, nEol, lBE ) -> cFileBytes
    nEol: 1 CRLF, 2 LF, 3 CR. A missing value keeps the legacy lCRLF behavior. */
 HB_FUNC( IDEED_GETBYTES )
 {
@@ -2776,6 +2779,7 @@ HB_FUNC( IDEED_GETBYTES )
    int nEnc = hb_parnidef( 2, 1 );
    BOOL bBom = hb_parl( 3 ), bCRLF = hb_parldef( 4, 1 ), bLossy = FALSE;
    int nEol = hb_parnidef( 6, bCRLF ? 1 : 2 );
+   BOOL bBE = hb_parl( 7 );
    LONG i, nCR = 0, k = 0;
    WCHAR * x;
    char * out;
@@ -2810,11 +2814,22 @@ HB_FUNC( IDEED_GETBYTES )
       out = ( char * ) hb_xgrab( k * 2 + 3 );
       if( bBom )
       {
-         out[ nOut++ ] = ( char ) 0xFF;
-         out[ nOut++ ] = ( char ) 0xFE;
+         out[ nOut++ ] = ( char ) ( bBE ? 0xFE : 0xFF );
+         out[ nOut++ ] = ( char ) ( bBE ? 0xFF : 0xFE );
       }
-      memcpy( out + nOut, x, k * 2 );
-      nOut += k * 2;
+      if( bBE )
+      {
+         for( i = 0; i < k; i++ )
+         {
+            out[ nOut++ ] = ( char ) ( ( ( unsigned short ) x[ i ] >> 8 ) & 0xFF );
+            out[ nOut++ ] = ( char ) ( ( ( unsigned short ) x[ i ] ) & 0xFF );
+         }
+      }
+      else
+      {
+         memcpy( out + nOut, x, k * 2 );
+         nOut += k * 2;
+      }
    }
    else
    {
