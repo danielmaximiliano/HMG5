@@ -49,6 +49,9 @@ The native editor now recognizes:
 - common UTF-16 little endian files without BOM;
 - common UTF-16 big endian files without BOM.
 
+The original byte order is retained when a UTF-16 document is saved, so a
+big-endian file is not silently rewritten as little-endian.
+
 ### End-of-line preservation
 
 Documents retain their original dominant line-ending style: CRLF, LF or CR. Saving a file no longer converts a pure LF or pure CR document unexpectedly. The status bar shows the active style.
@@ -93,6 +96,13 @@ The grid self-test declares its output memory variable explicitly, removing the 
 
 Forms and Controls counts only real errors in its summary. Warnings remain visible in the grid but are no longer reported as errors.
 
+### Verification and build edge cases
+
+- The editor self-test now counts only lines beginning with `PASS`.
+- Report preview uses a timed idle sleep, so its 60-second timeout is real in GUI mode.
+- The stale build log is removed even when `BUILD64.BAT` is missing.
+- Debug builds no longer receive a duplicate `/d` switch.
+
 ## Verification
 
 After each source change, `E:\HMG5\SOURCE\IDE_SourceCode\BuildIDE.bat` was executed. The script rebuilt both executables successfully:
@@ -100,7 +110,7 @@ After each source change, `E:\HMG5\SOURCE\IDE_SourceCode\BuildIDE.bat` was execu
 - `E:\HMG5\IDE\IDE.exe`
 - `E:\HMG5\IDE\HMGEdit.exe`
 
-The corresponding changes were committed and pushed individually to the HMG5 repository. The final published commit for this maintenance series is `4890dbe`.
+The corresponding changes were committed and pushed individually to the HMG5 repository. The final published commit for this maintenance series is `b6be036`.
 
 ## Compatibility notes
 
