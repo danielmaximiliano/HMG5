@@ -39999,6 +39999,7 @@ RETURN
 
 PROCEDURE NewBuild( cParams )
 LOCAL xLog
+LOCAL tStart, tExe
 Local cOption := ' /n '
 
    cParams := NIL
@@ -40044,7 +40045,9 @@ disablewindow (getformhandle('properties'))
 		newbuild.l.value := 'Cleanning...'
 	ENDIF
 
+	tStart := hb_DateTime()
 	if file ( cHmgFolder + "\BUILD64.BAT" )
+		FErase ( 'error.log' )
 		EXECUTE FILE '"' + cHmgFolder + '\BUILD64.BAT" ' + cOption + '"' + cProjectBaseName + '.hbp" "' + cProjectBaseName + '.hbc"' WAIT HIDE
 	else
 		msgstop (cHmgFolder + "\BUILD64.BAT " + 'Not Found!','HMG-IDE')
@@ -40086,10 +40089,12 @@ disablewindow (getformhandle('properties'))
 
 		if cOption <> ' -clean '
 
-			if file ( cProjectBaseName + '.exe' )
-
+			tExe := NIL
+			if hb_FGetDateTime ( cProjectBaseName + '.exe', @tExe ) .AND. tExe >= tStart
 				EXECUTE FILE '"' + cProjectBaseName + '.exe"'
-
+			else
+				MsgStop ( 'El build no genero el .exe.' + CRLF + ;
+					'Revisa el log del build.' , 'HMG-IDE' )
 			endif
 
 		endif
