@@ -8,7 +8,7 @@ No comment in the new versions marks any finding as false, and no change reverts
 ## Verdicts, task by task
 
 T1 SaveString ignores the result of HB_MEMOWRIT - FIXED.
-SaveString now returns HB_MEMOWRIT (IDE_SourceCode.prg:42555-42558) and the two callers that matter check it (27280, 30492). The other 31 calls still ignore the result.
+SaveString now returns HB_MEMOWRIT (IDE_SourceCode.prg:42555-42558). Form, project, generated-form, generated-report and generated-module paths report failures instead of continuing as if the file were saved.
 
 T2 iif in the close action - FIXED.
 ide_editor.prg:134 now calls IDE_EdCloseWin, defined at 549-554, which runs IDE_EdCanClose before the Release.
@@ -34,7 +34,7 @@ Caveat: a file with mixed endings still collapses to the dominant style.
 Note for the corrections document: it numbered the endings 0, 1, 2 and the code uses 1, 2, 3. The code is internally consistent; the document is the one that can mislead a reader.
 
 T9 UTF-16 detection - FIXED.
-Big endian with BOM (2607) and the no-BOM case solved by counting zeros over 512 bytes (2618-2652), instead of the four byte probe the document proposed.
+Big endian with BOM (2607) and the no-BOM case solved by counting zeros over 512 bytes (2618-2652), instead of the four byte probe the document proposed. The Harbour-side load check no longer rejects NUL-containing files before the C decoder runs.
 The original endian is stored with the document and used again when saving, so UTF-16 BE is not rewritten as LE.
 
 T10 prjindex does not unquote - FIXED.
@@ -52,7 +52,7 @@ T14 ide_project extension test - FIXED (168, same change).
 T15 ShellExecute with six arguments - VERIFIED (hmgedit.prg:186). The HMG5 wrapper uses the expected six-argument form.
 
 T16 .hbp line order - FIXED.
-IDE_HbpBlocks in ide_buildlog.prg:58-67, stored by IDE_SourceCode.prg:30391, written in original order by SaveProject (30459-30496). IDE_HbpLines no longer trims (51-55), so blank lines and indentation survive.
+IDE_HbpBlocks in ide_buildlog.prg:58-67, stored by IDE_SourceCode.prg:30391, and matched by module name when SaveProject writes the file. Sorting the project list no longer moves a block to another module. IDE_HbpLines no longer trims (51-55), so blank lines and indentation survive.
 
 T17 iif on completion and on Ctrl+S - FIXED.
 149 now calls IDE_EdCompleteWord (555-560); 328-334 uses IF / ELSE for Ctrl+S.
@@ -70,6 +70,7 @@ The additional defects identified by the audit were corrected in subsequent comm
 - stale build-log cleanup: `2f7cf5d`;
 - UTF-16 endian preservation: `2ec4b81`;
 - duplicate debugger switch: `b6be036`.
+- UTF-16 prevalidation, exact `/c` token parsing, HBP block matching and generated-file save checks: `3d060a3`.
 
 The remaining SaveString callers are legacy paths that do not currently report their result; the form and project save paths, which can damage user work, do check and report failures.
 
