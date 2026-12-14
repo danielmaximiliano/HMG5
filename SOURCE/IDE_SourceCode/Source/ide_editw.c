@@ -3320,7 +3320,18 @@ HB_FUNC( IDEED_HLSTATS )
    int i, k = 0;
    buf[ 0 ] = 0;
    for( i = 0; i < 5; i++ )
-      k += snprintf( buf + k, sizeof( buf ) - k, "%s %d runs %d ms (max %d); ", names[ i ], s_pathRuns[ i ], ( int ) s_pathMs[ i ], ( int ) s_pathMax[ i ] );
+   {
+      int n = snprintf( buf + k, sizeof( buf ) - k, "%s %d runs %d ms (max %d); ", names[ i ], s_pathRuns[ i ], ( int ) s_pathMs[ i ], ( int ) s_pathMax[ i ] );
+      if( n < 0 )
+         break;
+      k += n;
+      if( k >= ( int ) sizeof( buf ) )
+      {
+         k = ( int ) sizeof( buf ) - 1;
+         break;
+      }
+   }
+   buf[ k ] = 0;
    hb_retc( buf );
    if( hb_parl( 1 ) )
    {
