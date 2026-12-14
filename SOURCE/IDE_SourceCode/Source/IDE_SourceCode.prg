@@ -42634,6 +42634,7 @@ RETURN nRet
 PROCEDURE PreviewNewReport
 *-----------------------------------------------------------------------------*
 Local i
+Local nWait := 0
 
 	i := rep_build_step_1.tables.value
 
@@ -42668,13 +42669,19 @@ Local i
 
 	EXECUTE FILE "_CompileReport.Bat" PARAMETERS "_PreviewReport" HIDE
 
-	DO WHILE FILE('RePreviewSemaforo.Txt')
+	DO WHILE FILE('RePreviewSemaforo.Txt') .AND. nWait < 600
 		DO EVENTS
 		IF FILE ('ERROR.LOG')
 			MSGSTOP ( aMsgs [089] , 'HMG-IDE')
 			EXIT
 		ENDIF
+		nWait++
+		Inkey ( 0.1 )
 	ENDDO
+	IF nWait >= 600 .AND. FILE ( 'RePreviewSemaforo.Txt' )
+		MSGSTOP ( 'La vista previa no termino en 60 segundos.' + CRLF + ;
+			'Revisa _CompileReport.Bat.' , 'HMG-IDE' )
+	ENDIF
 
 	rep_build_step_3.label_3.value		:= ''
 	rep_build_step_3.label_4.value		:= ''
