@@ -147,7 +147,7 @@ PROCEDURE IDE_EdShow()
             MENUITEM "&Outdent Lines" + Chr( 9 ) + "Shift+Tab" ACTION IDE_EdCmd( CMD_OUTDENT )
             MENUITEM "Co&mment / Uncomment" + Chr( 9 ) + "Ctrl+Q" ACTION IDE_EdCmd( CMD_COMMENT )
             SEPARATOR
-            MENUITEM "Complete &Word" + Chr( 9 ) + "Ctrl+Space" ACTION iif( Empty( IDE_EdCurView() ), NIL, IDEED_COMPLETE( IDE_EdCurView(), 1 ) )
+            MENUITEM "Complete &Word" + Chr( 9 ) + "Ctrl+Space" ACTION IDE_EdCompleteWord()
          END POPUP
          DEFINE POPUP "&Search"
             MENUITEM "&Find..." + Chr( 9 ) + "Ctrl+F"          ACTION IDE_EdFindWindow( .F. )
@@ -325,7 +325,11 @@ STATIC FUNCTION IDE_EdKey( nArg )
    IF lCtrl
       SWITCH nKey
       CASE Asc( "S" )
-         iif( lShift, IDE_EdSaveAll(), IDE_EdSave( IDE_EdCur() ) )
+         IF lShift
+            IDE_EdSaveAll()
+         ELSE
+            IDE_EdSave( IDE_EdCur() )
+         ENDIF
          RETURN .T.
       CASE Asc( "O" )
          IDE_EdOpenDialog()
@@ -545,6 +549,13 @@ RETURN .T.
 STATIC PROCEDURE IDE_EdCloseWin()
    IF IDE_EdCanClose()
       DoMethod( "IDE_Ed", "Release" )
+   ENDIF
+RETURN
+
+STATIC PROCEDURE IDE_EdCompleteWord()
+   LOCAL hView := IDE_EdCurView()
+   IF ! Empty( hView )
+      IDEED_COMPLETE( hView, 1 )
    ENDIF
 RETURN
 
