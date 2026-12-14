@@ -425,6 +425,10 @@ typedef struct _EDDOC
    LONG             hlFrom, hlTo, hlVer;
    LEXCK            ck;                 /* lexer checkpoints for text version ckVer */
    LONG             ckVer;
+   WCHAR **         acCache;
+   int              acCacheN;
+   LONG             acCacheStart;
+   BOOL             acCacheOk;
    int              firstLine, lineCount, caretLine, gutterW;
    BOOL             bModified, inHL, bC, bStatusDue;
 } EDDOC;
@@ -1297,6 +1301,21 @@ static void ac_clear( EDHOST * h )
    h->acN = h->acCap = 0;
 }
 
+static void ac_cache_clear( EDDOC * d )
+{
+   int i;
+   if( ! d )
+      return;
+   for( i = 0; i < d->acCacheN; i++ )
+      hb_xfree( d->acCache[ i ] );
+   if( d->acCache )
+      hb_xfree( d->acCache );
+   d->acCache = NULL;
+   d->acCacheN = 0;
+   d->acCacheStart = -1;
+   d->acCacheOk = FALSE;
+}
+
 static void ac_add( EDHOST * h, const WCHAR * name, int nName, const WCHAR * hint, int nHint, BOOL copy )
 {
    ACITEM * it;
@@ -1709,6 +1728,20 @@ static void ac_words( EDDOC * d, LONG nSkip )
    }
    hb_xfree( ( void * ) set );
    qsort( h->ac, h->acN, sizeof( ACITEM ), ac_qcmpi );
+   ac_cache_clear( d );
+   if( h->acN > 0 )
+   {
+      d->acCache = ( WCHAR ** ) hb_xgrab( h->acN * sizeof( WCHAR * ) );
+      for( i = 0; i < h->acN; i++ )
+      {
+         int n = lstrlenW( h->ac[ i ].name );
+         d->acCache[ i ] = ( WCHAR * ) hb_xgrab( ( n + 1 ) * sizeof( WCHAR ) );
+         memcpy( d->acCache[ i ], h->ac[ i ].name, ( n + 1 ) * sizeof( WCHAR ) );
+      }
+      d->acCacheN = h->acN;
+   }
+   d->acCacheStart = nSkip;
+   d->acCacheOk = TRUE;
 }
 
 /* opens the list at the caret: bForced (Ctrl+Space) also with fewer letters; after a dot,
@@ -1775,7 +1808,14 @@ static BOOL ac_open( EDDOC * d, BOOL bForced )
    {
       if( ! bForced && s - start < AC_MINLEN )
          return FALSE;
-      ac_words( d, start );
+      if( d->acCacheOk && d->acCacheStart == start )
+      {
+         int i;
+         for( i = 0; i < d->acCacheN; i++ )
+            ac_add( h, d->acCache[ i ], lstrlenW( d->acCache[ i ] ), NULL, 0, TRUE );
+      }
+      else
+         ac_words( d, start );
       h->acMember = FALSE;
    }
    h->acDoc = d;
@@ -2039,6 +2079,8 @@ static LRESULT CALLBACK ed_viewproc( HWND hWnd, UINT msg, WPARAM wParam, LPARAM 
          {
             BOOL bMod = ( BOOL ) SendMessageW( d->hRich, EM_GETMODIFY, 0, 0 );
             d->ver++;
+            if( d->host->acDoc != d )
+               ac_cache_clear( d );
             SetTimer( hWnd, HL_TIMER, 30, NULL );
             if( bMod != d->bModified )
             {
@@ -2097,6 +2139,7 @@ static LRESULT CALLBACK ed_viewproc( HWND hWnd, UINT msg, WPARAM wParam, LPARAM 
                ITextDocument_Release( d->pDoc );
             if( d->text )
                hb_xfree( d->text );
+            ac_cache_clear( d );
             lexck_free( &d->ck );
             KillTimer( hWnd, MG_TIMER );
             hb_xfree( d );
@@ -2704,6 +2747,7 @@ HB_FUNC( IDEED_SETBYTES )
    }
    d->inHL = FALSE;
    hb_xfree( w );
+   ac_cache_clear( d );
    ed_applyformat( d );
    SendMessageW( d->hRich, EM_EMPTYUNDOBUFFER, 0, 0 );
    SendMessageW( d->hRich, EM_SETMODIFY, FALSE, 0 );
