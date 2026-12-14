@@ -40054,6 +40054,8 @@ disablewindow (getformhandle('properties'))
 
 	IF ENABLEDEBUGGER == .T.
       cOption := ' /n /d '
+      /* /d is already present in cOption; do not pass it twice. */
+      cBatchParams := StrTran( cBatchParams, ' /d', '' )
       ENABLEDEBUGGER := .F.
 	ENDIF
 
