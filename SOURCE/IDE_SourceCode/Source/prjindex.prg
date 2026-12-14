@@ -80,8 +80,11 @@ FUNCTION HMGIdx_Project( cTarget )
       h := HMGIdx_New( cDir )
       FOR EACH cLine IN hb_ATokens( StrTran( hb_MemoRead( cTarget ), Chr( 13 ) ), Chr( 10 ) )
          cLine := AllTrim( cLine )
-         IF ! Empty( cLine ) .AND. ! Left( cLine, 1 ) $ "-#" .AND. Lower( hb_FNameExt( cLine ) ) == ".prg"
-            AAdd( aFiles, iif( hb_FNameDir( cLine ) == "" .OR. ! ( ":" $ cLine ), cDir + cLine, cLine ) )
+         IF ! Empty( cLine ) .AND. ! Left( cLine, 1 ) $ "-#"
+            cLine := HMGIdx_Unquote( cLine )
+            IF Lower( hb_FNameExt( cLine ) ) == ".prg"
+               AAdd( aFiles, iif( hb_FNameDir( cLine ) == "" .OR. ! ( ":" $ cLine ), cDir + cLine, cLine ) )
+            ENDIF
          ENDIF
       NEXT
    ENDIF
@@ -95,6 +98,14 @@ FUNCTION HMGIdx_Project( cTarget )
    NEXT
    HMGIdx_Check( h )
 RETURN h
+
+/* hbmk2 permits a quoted source token so spaces stay inside one path. */
+STATIC FUNCTION HMGIdx_Unquote( cLine )
+   cLine := AllTrim( cLine )
+   IF Len( cLine ) >= 2 .AND. Left( cLine, 1 ) == Chr( 34 ) .AND. Right( cLine, 1 ) == Chr( 34 )
+      RETURN SubStr( cLine, 2, Len( cLine ) - 2 )
+   ENDIF
+RETURN cLine
 
 /* the project's own #xcommand / #command: "@ <r>, <c> WORD" and "DEFINE WORD" are controls;
    also the .ch files the source includes from the project folder */
