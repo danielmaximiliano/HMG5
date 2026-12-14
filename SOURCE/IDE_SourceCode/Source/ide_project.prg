@@ -165,7 +165,7 @@ PROCEDURE IDE_AddRecent( cFile )
    IF ! ( SubStr( cFile, 2, 1 ) == ":" .OR. Left( cFile, 2 ) == "\\" )
       cFile := hb_DirSepAdd( hb_cwd() ) + cFile
    ENDIF
-   IF ! Lower( hb_FNameExt( cFile ) ) == ".hbp"
+   IF Lower( hb_FNameExt( cFile ) ) != ".hbp"
       cFile += ".hbp"
    ENDIF
    IF ( n := AScan( aRecentProjects, {| x | Lower( x ) == Lower( cFile ) } ) ) > 0
