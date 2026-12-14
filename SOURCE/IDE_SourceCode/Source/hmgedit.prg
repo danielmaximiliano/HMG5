@@ -206,7 +206,7 @@ STATIC FUNCTION HMGEdit_Build()
    ENDIF
    cTarget := HMGEdit_FindProject( cFile )
    IF Empty( cTarget )
-      IF ! Lower( hb_FNameExt( cFile ) ) == ".prg"
+      IF Lower( hb_FNameExt( cFile ) ) != ".prg"
          RETURN { "STOP", "Build and Run works on a .prg or .hbp file." + hb_eol() + cFile }
       ENDIF
       cTarget := cFile
