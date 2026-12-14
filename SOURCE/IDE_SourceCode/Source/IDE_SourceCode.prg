@@ -1445,7 +1445,7 @@ PROCEDURE Proc_DEFINE_MAIN_MENU()
          END POPUP
 
          POPUP aMsgs [ 043 ]
-            ITEM aMsgs [ 020 ]      ACTION {||ShellExecute(0, "open", "rundll32.exe", "url.dll,FileProtocolHandler " + docpath , ,1)}
+            ITEM aMsgs [ 020 ]      ACTION {||ShellExecute(0, "open", "rundll32.exe", "url.dll,FileProtocolHandler " + Chr( 34 ) + docpath + Chr( 34 ), ,1)}
             ITEM aMsgs [ 044 ]      IMAGE If ( nVersion < 6.0 .Or. .Not. IsAppThemed() , 'XXHELP' , 'XHELP' )  ACTION   msginfo ( Author + CRLF + _HLK , 'HMG-IDE' )
          END POPUP
          
