@@ -1068,7 +1068,11 @@ PROCEDURE IDE_EdSelfTest( cOut )
    END SEQUENCE
 
    n := 0
-   AEval( aRes, {| x | iif( hb_LeftEq( x, "PASS" ), n++, NIL ) } )
+   FOR EACH c IN aRes
+      IF hb_LeftEq( c, "PASS" )
+         n++
+      ENDIF
+   NEXT
    c := ""
    AEval( aRes, {| x | c += x + CRLF } )
    c += "edtest: PASS=" + hb_ntos( n ) + " FAIL=" + hb_ntos( Len( aRes ) - n ) + CRLF
