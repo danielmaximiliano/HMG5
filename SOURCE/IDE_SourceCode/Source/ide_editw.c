@@ -2535,7 +2535,7 @@ HB_FUNC( IDEED_SETCAPTION )
    }
 }
 
-/* IDEED_SETBYTES( hView, cFileBytes, nDefaultEnc ) -> { nEnc, lBOM, lCRLF } or NIL (binary file)
+/* IDEED_SETBYTES( hView, cFileBytes, nDefaultEnc ) -> { nEnc, lBOM, lCRLF, nEol } or NIL (binary file)
    nEnc: 1 UTF-8, 2 ANSI, 3 UTF-16 LE. nDefaultEnc: for a file of plain ASCII. */
 HB_FUNC( IDEED_SETBYTES )
 {
@@ -2544,7 +2544,8 @@ HB_FUNC( IDEED_SETBYTES )
    HB_SIZE n = hb_parclen( 2 ), i;
    int nEnc, m = 0, j, k;
    BOOL bBom = FALSE, bAscii = TRUE, bCRLF;
-   LONG nCRLF = 0, nLF = 0;
+   LONG nCRLF = 0, nLF = 0, nCR = 0;
+   int nEol;
    WCHAR * w;
    ITextRange * r = NULL;
    PHB_ITEM a;
@@ -2591,12 +2592,32 @@ HB_FUNC( IDEED_SETBYTES )
          hb_xfree( w );
          return;
       }
-      if( w[ j ] == '\r' && j + 1 < m && w[ j + 1 ] == '\n' )
-         nCRLF++;
+      if( w[ j ] == '\r' )
+      {
+         if( j + 1 < m && w[ j + 1 ] == '\n' )
+         {
+            nCRLF++;
+            j++;
+         }
+         else
+            nCR++;
+      }
       else if( w[ j ] == '\n' )
          nLF++;
    }
-   bCRLF = ! ( nLF > 0 && nCRLF == 0 );
+   if( nCRLF > 0 && nLF == 0 && nCR == 0 )
+      nEol = 1;             /* CRLF */
+   else if( nLF > 0 && nCRLF == 0 && nCR == 0 )
+      nEol = 2;             /* LF */
+   else if( nCR > 0 && nCRLF == 0 && nLF == 0 )
+      nEol = 3;             /* CR */
+   else if( nCRLF >= nLF && nCRLF >= nCR )
+      nEol = 1;             /* mixed: use the dominant style */
+   else if( nLF >= nCR )
+      nEol = 2;
+   else
+      nEol = 3;
+   bCRLF = nEol != 2;
    for( j = k = 0; j < m; j++ )
    {
       if( w[ j ] == '\r' && j + 1 < m && w[ j + 1 ] == '\n' )
@@ -2628,19 +2649,22 @@ HB_FUNC( IDEED_SETBYTES )
    ed_checkview( d );
    ed_highlight( d, TRUE );
 
-   a = hb_itemArrayNew( 3 );
+   a = hb_itemArrayNew( 4 );
    hb_arraySetNI( a, 1, nEnc );
    hb_arraySetL( a, 2, bBom );
    hb_arraySetL( a, 3, bCRLF );
+   hb_arraySetNI( a, 4, nEol );
    hb_itemReturnRelease( a );
 }
 
-/* IDEED_GETBYTES( hView, nEnc, lBOM, lCRLF, @lLossy ) -> cFileBytes */
+/* IDEED_GETBYTES( hView, nEnc, lBOM, lCRLF, @lLossy, nEol ) -> cFileBytes
+   nEol: 1 CRLF, 2 LF, 3 CR. A missing value keeps the legacy lCRLF behavior. */
 HB_FUNC( IDEED_GETBYTES )
 {
    EDDOC * d = ed_doc( PARHWND( 1 ) );
    int nEnc = hb_parnidef( 2, 1 );
    BOOL bBom = hb_parl( 3 ), bCRLF = hb_parldef( 4, 1 ), bLossy = FALSE;
+   int nEol = hb_parnidef( 6, bCRLF ? 1 : 2 );
    LONG i, nCR = 0, k = 0;
    WCHAR * x;
    char * out;
@@ -2660,9 +2684,12 @@ HB_FUNC( IDEED_GETBYTES )
    {
       if( d->text[ i ] == '\r' )
       {
-         if( bCRLF )
+         if( nEol == 1 )
             x[ k++ ] = '\r';
-         x[ k++ ] = '\n';
+         if( nEol == 3 )
+            x[ k++ ] = '\r';
+         else
+            x[ k++ ] = '\n';
       }
       else
          x[ k++ ] = d->text[ i ];

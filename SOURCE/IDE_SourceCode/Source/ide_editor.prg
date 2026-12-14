@@ -31,6 +31,7 @@ MEMVAR ProgramEditor
 #define D_BOM     4
 #define D_CRLF    5
 #define D_TIME    6
+#define D_EOL     7
 
 #define ENC_UTF8  1
 #define ENC_ANSI  2
@@ -243,7 +244,7 @@ STATIC FUNCTION IDE_EdLoad( cFile )
       MsgStop( cFile + CRLF + "is not a text file.", "HMG Code Editor" )
       RETURN 0
    ENDIF
-   AAdd( s_aDocs, { hView, cFile, aInfo[ 1 ], aInfo[ 2 ], aInfo[ 3 ], tTime } )
+   AAdd( s_aDocs, { hView, cFile, aInfo[ 1 ], aInfo[ 2 ], aInfo[ 3 ], tTime, aInfo[ 4 ] } )
 RETURN hView
 
 STATIC FUNCTION IDE_EdDocIndex( hView )
@@ -291,7 +292,7 @@ STATIC PROCEDURE IDE_EdStatus()
                                  iif( a[ 4 ] != 0, "  (" + hb_ntos( Abs( a[ 4 ] ) ) + " sel)", "" )
    IDE_Ed.StatusBar.Item( 3 ) := { "UTF-8", "ANSI", "UTF-16 LE" }[ s_aDocs[ n ][ D_ENC ] ] + ;
                                  iif( s_aDocs[ n ][ D_BOM ] .AND. s_aDocs[ n ][ D_ENC ] == ENC_UTF8, " BOM", "" )
-   IDE_Ed.StatusBar.Item( 4 ) := iif( s_aDocs[ n ][ D_CRLF ], "CRLF", "LF" )
+   IDE_Ed.StatusBar.Item( 4 ) := { "CRLF", "LF", "CR" }[ s_aDocs[ n ][ D_EOL ] ]
 RETURN
 
 /* events from ide_editw.c */
@@ -405,7 +406,7 @@ STATIC FUNCTION IDE_EdSave( n )
       RETURN .T.
    ENDIF
    d := s_aDocs[ n ]
-   cBytes := IDEED_GETBYTES( d[ D_VIEW ], d[ D_ENC ], d[ D_BOM ], d[ D_CRLF ], @lLossy )
+   cBytes := IDEED_GETBYTES( d[ D_VIEW ], d[ D_ENC ], d[ D_BOM ], d[ D_CRLF ], @lLossy, d[ D_EOL ] )
    IF lLossy
       s_lBusy := .T.
       nAns := IDEED_ASK( GetFormHandle( "IDE_Ed" ), hb_FNameNameExt( d[ D_FILE ] ) + " has characters that the ANSI code page " + ;
@@ -418,7 +419,7 @@ STATIC FUNCTION IDE_EdSave( n )
       ELSEIF nAns == 1
           d[ D_ENC ] := ENC_UTF8
           d[ D_BOM ] := .T.
-         cBytes := IDEED_GETBYTES( d[ D_VIEW ], d[ D_ENC ], d[ D_BOM ], d[ D_CRLF ] )
+         cBytes := IDEED_GETBYTES( d[ D_VIEW ], d[ D_ENC ], d[ D_BOM ], d[ D_CRLF ], NIL, d[ D_EOL ] )
       ENDIF
    ENDIF
    IF ! hb_MemoWrit( d[ D_FILE ], cBytes )
@@ -476,6 +477,7 @@ STATIC PROCEDURE IDE_EdReload( n, lAsk )
       d[ D_ENC ] := aInfo[ 1 ]
       d[ D_BOM ] := aInfo[ 2 ]
       d[ D_CRLF ] := aInfo[ 3 ]
+      d[ D_EOL ] := aInfo[ 4 ]
    ENDIF
    hb_FGetDateTime( d[ D_FILE ], @tTime )
    d[ D_TIME ] := tTime
@@ -772,9 +774,10 @@ PROCEDURE IDE_EdSelfTest( cOut )
          IDE_EdOpen( cDir + a[ 1 ] )
          TL( "opened" )
          n := IDE_EdCur()
-         c := IDEED_GETBYTES( s_aDocs[ n ][ D_VIEW ], s_aDocs[ n ][ D_ENC ], s_aDocs[ n ][ D_BOM ], s_aDocs[ n ][ D_CRLF ] )
+         c := IDEED_GETBYTES( s_aDocs[ n ][ D_VIEW ], s_aDocs[ n ][ D_ENC ], s_aDocs[ n ][ D_BOM ], s_aDocs[ n ][ D_CRLF ], NIL, s_aDocs[ n ][ D_EOL ] )
          T( aRes, "load " + a[ 1 ], s_aDocs[ n ][ D_ENC ] == a[ 3 ] .AND. s_aDocs[ n ][ D_BOM ] == a[ 4 ] .AND. s_aDocs[ n ][ D_CRLF ] == a[ 5 ], ;
-            "enc " + hb_ntos( s_aDocs[ n ][ D_ENC ] ) + " bom " + hb_ValToStr( s_aDocs[ n ][ D_BOM ] ) + " crlf " + hb_ValToStr( s_aDocs[ n ][ D_CRLF ] ) )
+            "enc " + hb_ntos( s_aDocs[ n ][ D_ENC ] ) + " bom " + hb_ValToStr( s_aDocs[ n ][ D_BOM ] ) + " crlf " + hb_ValToStr( s_aDocs[ n ][ D_CRLF ] ) + ;
+            " eol " + hb_ntos( s_aDocs[ n ][ D_EOL ] ) )
          T( aRes, "bytes " + a[ 1 ], c == a[ 2 ], hb_StrToHex( c ) + " <> " + hb_StrToHex( a[ 2 ] ) )
          T( aRes, "unmodified " + a[ 1 ], ! IDEED_MODIFIED( s_aDocs[ n ][ D_VIEW ] ) .AND. ! IDEED_COMMAND( s_aDocs[ n ][ D_VIEW ], CMD_CANUNDO ), "modified or undo after load" )
          IDEED_MODIFIED( s_aDocs[ n ][ D_VIEW ], .T. )
