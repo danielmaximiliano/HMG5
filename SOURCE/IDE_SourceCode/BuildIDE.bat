@@ -56,10 +56,10 @@ if not exist IDE.exe goto :failed_ide
 echo [3/6] Installing IDE.exe...
 copy /y IDE.exe "%HMG_ROOT%\IDE\IDE.exe" >nul || goto :failed_ide
 copy /y Lang\*.UNI "%HMG_ROOT%\IDE\" >nul
-rem ANSI builds select *.ANS language files.  Keep the same language catalog
-rem available under that extension; users can replace individual files with
-rem a native code-page translation when required.
-for %%F in (Lang\*.UNI) do copy /y "%%F" "%HMG_ROOT%\IDE\%%~nF.ANS" >nul
+rem ANSI builds must install the native ANSI catalogs.  Do not rename the
+rem UTF-8/Unicode files: Polish and other Central-European translations use
+rem their Windows code page in *.ANS.
+copy /y Lang\*.ANS "%HMG_ROOT%\IDE\" >nul
 echo OK: "%HMG_ROOT%\IDE\IDE.exe"
 
 if exist error.log del /q error.log

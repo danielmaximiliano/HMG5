@@ -521,7 +521,7 @@ PUBLIC cFileLanguage
 
    PUBLIC MiniGUIFolder  := ALLTRIM (HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + 'hmg.ini'), chr(26), ' '))
    PUBLIC ProgramEditor  := ALLTRIM (HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + 'editor.ini'), chr(26), ' '))
-   PUBLIC Language             := ALLTRIM (HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + cFileLanguage), chr(26), ' '))
+   PUBLIC Language             := ALLTRIM (IDE_READ_LANGUAGE_VALUE (StartUpFolder + cFileLanguage))
 
    IF .NOT. FILE (ProgramEditor)
       ProgramEditor := HMG_GetFileAssociatedWithExtension ( ".prg" )
@@ -1337,7 +1337,7 @@ PROCEDURE LOAD_LANGUAGE_MESSAGE()
 //-------------------------------------------
 LOCAL i, nNum, cText, cMsgs, cLin
    
-   cMsgs := HB_MEMOREAD (StartUpFolder + ALLTRIM ( HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + cFileLanguage), chr(26), ' ')))
+   cMsgs := HB_MEMOREAD (StartUpFolder + ALLTRIM ( IDE_READ_LANGUAGE_VALUE (StartUpFolder + cFileLanguage)))
    
    AFILL (aMsgs, "XXX")
    
@@ -1351,6 +1351,19 @@ LOCAL i, nNum, cText, cMsgs, cLin
    next i
 
 RETURN
+
+// Read the selected language catalog without applying an UTF-8 conversion to
+// ANSI builds.  *.ANS files are stored in the Windows code page of the
+// translation (for example Polish Windows-1250); converting those bytes as
+// UTF-8 produces mojibake in the ANSI IDE.
+FUNCTION IDE_READ_LANGUAGE_VALUE ( cFileName )
+   LOCAL cValue := HB_MEMOREAD ( cFileName )
+   cValue := STRTRAN ( cValue, CHR(26), ' ' )
+#ifdef COMPILE_HMG_UNICODE
+   RETURN HB_UTF8STRTRAN ( cValue )
+#else
+   RETURN cValue
+#endif
 
 
 //---------------------------------------------
@@ -30220,7 +30233,7 @@ local cCurrLang := ""
 		prefm.Combo_1.AddItem ( alang [i] )
 	Next i
 
-	cCurrLang := HMG_LOWER ( ALLTRIM ( HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + cFileLanguage) , chr(26) , ' ' ) ) )
+	cCurrLang := HMG_LOWER ( ALLTRIM ( IDE_READ_LANGUAGE_VALUE (StartUpFolder + cFileLanguage) ) )
 
 
 	for i := 1 to prefm.Combo_1.itemcount
