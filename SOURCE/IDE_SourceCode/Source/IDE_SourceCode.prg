@@ -40064,8 +40064,8 @@ disablewindow (getformhandle('properties'))
 	ENDIF
 
 	tStart := hb_DateTime()
+	FErase ( 'error.log' )
 	if file ( cHmgFolder + "\BUILD64.BAT" )
-		FErase ( 'error.log' )
 		EXECUTE FILE '"' + cHmgFolder + '\BUILD64.BAT" ' + cOption + cBatchParams + ' "' + cProjectBaseName + '.hbp" "' + cProjectBaseName + '.hbc"' WAIT HIDE
 	else
 		msgstop (cHmgFolder + "\BUILD64.BAT " + 'Not Found!','HMG-IDE')
