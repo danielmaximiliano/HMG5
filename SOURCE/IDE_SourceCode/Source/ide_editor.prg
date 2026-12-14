@@ -131,7 +131,7 @@ PROCEDURE IDE_EdShow()
             MENUITEM "Open in E&xternal Editor"                ACTION IDE_EdExternal( IDE_EdCur() )
             SEPARATOR
             MENUITEM "&Close Tab" + Chr( 9 ) + "Ctrl+W"        ACTION IDE_EdCloseDoc( IDE_EdCurView() )
-            MENUITEM "Close &Editor"                           ACTION iif( IDE_EdCanClose(), DoMethod( "IDE_Ed", "Release" ), NIL )
+            MENUITEM "Close &Editor"                           ACTION IDE_EdCloseWin()
          END POPUP
          DEFINE POPUP "&Edit"
             MENUITEM "&Undo" + Chr( 9 ) + "Ctrl+Z"             ACTION IDE_EdCmd( CMD_UNDO )
@@ -537,6 +537,12 @@ STATIC FUNCTION IDE_EdCanClose()
       ENDIF
    NEXT
 RETURN .T.
+
+STATIC PROCEDURE IDE_EdCloseWin()
+   IF IDE_EdCanClose()
+      DoMethod( "IDE_Ed", "Release" )
+   ENDIF
+RETURN
 
 STATIC PROCEDURE IDE_EdReleased()
    s_hHost := 0
