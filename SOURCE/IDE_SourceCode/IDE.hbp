@@ -1,0 +1,10 @@
+# HMG IDE - built by "hmgbuild ide" (64-bit, library mode as LIB-64 was built)
+-iForms
+Source/IDE_SourceCode.prg
+Source/prjindex.prg
+Source/ide_formsctl.prg
+Source/ide_project.prg
+Source/ide_editor.prg
+Source/ide_complete.prg
+Source/ide_buildlog.prg
+Source/ide_editw.c
