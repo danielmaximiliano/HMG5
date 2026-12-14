@@ -42699,7 +42699,7 @@ Local nWait := 0
 			EXIT
 		ENDIF
 		nWait++
-		Inkey ( 0.1 )
+		hb_idleSleep ( 0.1 )
 	ENDDO
 	IF nWait >= 600 .AND. FILE ( 'RePreviewSemaforo.Txt' )
 		MSGSTOP ( 'La vista previa no termino en 60 segundos.' + CRLF + ;
