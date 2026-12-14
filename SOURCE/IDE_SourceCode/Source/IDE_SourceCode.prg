@@ -521,7 +521,7 @@ PUBLIC cFileLanguage
 
    PUBLIC MiniGUIFolder  := ALLTRIM (HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + 'hmg.ini'), chr(26), ' '))
    PUBLIC ProgramEditor  := ALLTRIM (HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + 'editor.ini'), chr(26), ' '))
-   PUBLIC Language             := ALLTRIM (IDE_READ_LANGUAGE_VALUE (StartUpFolder + cFileLanguage))
+   PUBLIC Language             := ALLTRIM (HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + cFileLanguage), chr(26), ' '))
 
    IF .NOT. FILE (ProgramEditor)
       ProgramEditor := HMG_GetFileAssociatedWithExtension ( ".prg" )
@@ -1337,42 +1337,20 @@ PROCEDURE LOAD_LANGUAGE_MESSAGE()
 //-------------------------------------------
 LOCAL i, nNum, cText, cMsgs, cLin
    
-   cMsgs := HB_MEMOREAD (StartUpFolder + ALLTRIM ( IDE_READ_LANGUAGE_VALUE (StartUpFolder + cFileLanguage)))
+   cMsgs := HB_MEMOREAD (StartUpFolder + ALLTRIM ( HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + cFileLanguage), chr(26), ' ')))
    
    AFILL (aMsgs, "XXX")
    
    for i := 1 To HMG_LEN ( cMsgs )
       cLin := ALLTRIM(memoline ( cMsgs , 254 , i ))
-      #ifdef COMPILE_HMG_UNICODE
-         nNum := VAL ( HB_ULEFT ( cLin , 3 ) )
-      #else
-         nNum := VAL ( LEFT ( cLin , 3 ) )
-      #endif
+      nNum := VAL ( HB_ULEFT ( cLin , 3 ) )
       if nNum > 0
-         #ifdef COMPILE_HMG_UNICODE
-            cText := ALLTRIM ( HB_USUBSTR ( cLin , 5 , 254 ) )
-         #else
-            cText := ALLTRIM ( SUBSTR ( cLin , 5 , 254 ) )
-         #endif
+         cText := ALLTRIM ( HB_USUBSTR ( cLin , 5 , 254 ) )
          aMsgs [ nNum ] := cText
       endif
    next i
 
 RETURN
-
-// Read the selected language catalog without applying an UTF-8 conversion to
-// ANSI builds.  *.ANS files are stored in the Windows code page of the
-// translation (for example Polish Windows-1250); converting those bytes as
-// UTF-8 produces mojibake in the ANSI IDE.
-FUNCTION IDE_READ_LANGUAGE_VALUE ( cFileName )
-   LOCAL cValue := HB_MEMOREAD ( cFileName )
-   cValue := STRTRAN ( cValue, CHR(26), ' ' )
-#ifdef COMPILE_HMG_UNICODE
-   RETURN HB_UTF8STRTRAN ( cValue )
-#else
-   RETURN cValue
-#endif
-
 
 //---------------------------------------------
 PROCEDURE Proc_DEFINE_MAIN_MENU()
@@ -1389,9 +1367,9 @@ PROCEDURE Proc_DEFINE_MAIN_MENU()
             ITEM aMsgs [ 002 ] + chr(8) + 'F2'  IMAGE If ( nVersion < 6.0 .Or. .Not. IsAppThemed() , 'MOPEN' , 'OPEN' )       ACTION OpenProject()
             ITEM aMsgs [ 003 ]                  IMAGE If ( nVersion < 6.0 .Or. .Not. IsAppThemed() , 'MXCLOSE' , 'XCLOSE' )   ACTION CloseProject()
             SEPARATOR
-            IDE_DefineRecentMenu()   // HMG5: POPUP 'Recent Projects'
-            SEPARATOR
             ITEM aMsgs [ 006 ]                  IMAGE If ( nVersion < 6.0 .Or. .Not. IsAppThemed() , 'XEXIT' , 'EXIT' )       ACTION Exit()
+            SEPARATOR
+            IDE_DefineRecentMenu()   // HMG5: POPUP 'Recent Projects' (last item)
          END POPUP
          
          POPUP aMsgs [ 046 ]
@@ -30241,7 +30219,7 @@ local cCurrLang := ""
 		prefm.Combo_1.AddItem ( alang [i] )
 	Next i
 
-	cCurrLang := HMG_LOWER ( ALLTRIM ( IDE_READ_LANGUAGE_VALUE (StartUpFolder + cFileLanguage) ) )
+	cCurrLang := HMG_LOWER ( ALLTRIM ( HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + cFileLanguage) , chr(26) , ' ' ) ) )
 
 
 	for i := 1 to prefm.Combo_1.itemcount
