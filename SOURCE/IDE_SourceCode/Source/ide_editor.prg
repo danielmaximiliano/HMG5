@@ -409,13 +409,15 @@ STATIC FUNCTION IDE_EdSave( n )
    IF lLossy
       s_lBusy := .T.
       nAns := IDEED_ASK( GetFormHandle( "IDE_Ed" ), hb_FNameNameExt( d[ D_FILE ] ) + " has characters that the ANSI code page " + ;
-                         "cannot hold." + CRLF + CRLF + "Save it as UTF-8 instead?" + CRLF + ;
-                         "(No: save as ANSI, those characters become '?')", "HMG Code Editor" )
+                          "cannot hold." + CRLF + CRLF + "Save it as UTF-8 with BOM instead?" + CRLF + ;
+                          "(No: save as ANSI, those characters become '?')" + CRLF + ;
+                          "The BOM identifies the file as UTF-8.", "HMG Code Editor" )
       s_lBusy := .F.
       IF nAns == -1
          RETURN .F.
       ELSEIF nAns == 1
-         d[ D_ENC ] := ENC_UTF8
+          d[ D_ENC ] := ENC_UTF8
+          d[ D_BOM ] := .T.
          cBytes := IDEED_GETBYTES( d[ D_VIEW ], d[ D_ENC ], d[ D_BOM ], d[ D_CRLF ] )
       ENDIF
    ENDIF
