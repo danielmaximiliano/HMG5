@@ -40000,9 +40000,18 @@ RETURN
 PROCEDURE NewBuild( cParams )
 LOCAL xLog
 LOCAL tStart, tExe
+LOCAL cBatchParams := ''
 Local cOption := ' /n '
 
-   cParams := NIL
+   cParams := hb_defaultValue ( cParams, '' )
+   /* build64.bat accepts /d and /c. The legacy /r,/i,/cr,/ci
+      selectors are IDE modes; do not pass them to the batch parser. */
+   IF HB_UAT ( '/d', Lower ( cParams ) ) > 0
+      cBatchParams += ' /d'
+   ENDIF
+   IF HB_UAT ( '/c', Lower ( cParams ) ) > 0
+      cBatchParams += ' /c'
+   ENDIF
 
 // April, 2016
 //DisableProcessWindowsGhosting ()
@@ -40048,7 +40057,7 @@ disablewindow (getformhandle('properties'))
 	tStart := hb_DateTime()
 	if file ( cHmgFolder + "\BUILD64.BAT" )
 		FErase ( 'error.log' )
-		EXECUTE FILE '"' + cHmgFolder + '\BUILD64.BAT" ' + cOption + '"' + cProjectBaseName + '.hbp" "' + cProjectBaseName + '.hbc"' WAIT HIDE
+		EXECUTE FILE '"' + cHmgFolder + '\BUILD64.BAT" ' + cOption + cBatchParams + ' "' + cProjectBaseName + '.hbp" "' + cProjectBaseName + '.hbc"' WAIT HIDE
 	else
 		msgstop (cHmgFolder + "\BUILD64.BAT " + 'Not Found!','HMG-IDE')
 	endif
