@@ -30388,7 +30388,7 @@ Local nTables := 0
 	IDE_AddRecent( FileName )   // HMG5
 
 	Project := IDE_MemoReadCRLF ( FileName )
-	IDE_HbpKeepSet( IDE_HbpOtherLines( Project ) )   // HMG5 5.2: option lines, comments, other files
+	IDE_HbpKeepSet( IDE_HbpBlocks( Project ) )   // HMG5 5.2: preserve option/comment order
 
 	LineCount := MlCount (Project)
 
@@ -30456,12 +30456,18 @@ PROCEDURE SaveProject
 Local Project
 Local i
 Local Item
+Local aBlocks := IDE_HbpKeepGet()
+Local nMod := 0
 
       If Empty(ProjectName)
          RETURN
       EndIf
 
 	Project := ''
+	If ! HB_ISARRAY( aBlocks ) .Or. Empty( aBlocks )
+		aBlocks := { {} }
+	EndIf
+	AEval( aBlocks[ 1 ], {| c | Project += c + CRLF } )
 
 	For i := 1 To Project.List_1.ItemCount
 
@@ -30476,10 +30482,12 @@ Local Item
 			Item := '"' + Item + '"'
 		EndIf
 		Project := Project + Item + CRLF
+		nMod++
+		If nMod + 1 <= Len( aBlocks )
+			AEval( aBlocks[ nMod + 1 ], {| c | Project += c + CRLF } )
+		EndIf
 
 	Next i
-
-	AEval( IDE_HbpKeepGet(), {| c | Project += c + CRLF } )   // HMG5 5.2
 
 	If ! SaveString ( ProjectName , Project )
 		MsgStop ( 'No se pudo guardar el proyecto:' + CRLF + ProjectName , 'HMG-IDE' )

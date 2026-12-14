@@ -28,7 +28,7 @@
 
 STATIC s_aKeep := {}
 
-/* the open project's other lines (OpenProject sets them, SaveProject writes them) */
+/* the open project's lines grouped around its .prg modules */
 PROCEDURE IDE_HbpKeepSet( aLines )
    s_aKeep := iif( HB_ISARRAY( aLines ), aLines, {} )
 RETURN
@@ -50,7 +50,19 @@ FUNCTION IDE_HbpLines( cText )
    LOCAL aOut := {}, cLine
    cText := StrTran( StrTran( hb_defaultValue( cText, "" ), Chr( 13 ) + Chr( 10 ), Chr( 10 ) ), Chr( 13 ), Chr( 10 ) )
    FOR EACH cLine IN hb_ATokens( cText, Chr( 10 ) )
-      AAdd( aOut, AllTrim( cLine ) )
+      AAdd( aOut, cLine )
+   NEXT
+RETURN aOut
+
+/* -> { { lines before first module }, { lines after module 1 }, ... } */
+FUNCTION IDE_HbpBlocks( cText )
+   LOCAL aOut := { {} }, cLine
+   FOR EACH cLine IN IDE_HbpLines( cText )
+      IF IsExt( cLine, ".prg" )
+         AAdd( aOut, {} )
+      ELSE
+         AAdd( aOut[ Len( aOut ) ], cLine )
+      ENDIF
    NEXT
 RETURN aOut
 
@@ -68,7 +80,7 @@ RETURN Lower( Right( cLine, Len( cExt ) ) ) == cExt
 FUNCTION IDE_HbpOtherLines( cText )
    LOCAL aOut := {}, cLine
    FOR EACH cLine IN IDE_HbpLines( cText )
-      IF ! Empty( cLine ) .AND. ! IsExt( cLine, ".prg" )
+      IF ! Empty( AllTrim( cLine ) ) .AND. ! IsExt( cLine, ".prg" )
          AAdd( aOut, cLine )
       ENDIF
    NEXT
@@ -77,7 +89,7 @@ RETURN aOut
 FUNCTION IDE_HbpBuildText( cText )
    LOCAL cOut := "", cLine
    FOR EACH cLine IN IDE_HbpLines( cText )
-      IF ! Empty( cLine ) .AND. ! IsExt( cLine, ".fmg" ) .AND. ! IsExt( cLine, ".rpt" )
+      IF ! Empty( AllTrim( cLine ) ) .AND. ! IsExt( cLine, ".fmg" ) .AND. ! IsExt( cLine, ".rpt" )
          /* Keep a source path with spaces as one hbmk2 token, including
             projects created by an older IDE version. */
          IF IsExt( cLine, ".prg" ) .AND. HB_UAT( ' ', IDE_HbpUnquote( cLine ) ) > 0 .AND. ;
