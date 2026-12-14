@@ -1336,16 +1336,30 @@ RETURN
 PROCEDURE LOAD_LANGUAGE_MESSAGE()
 //-------------------------------------------
 LOCAL i, nNum, cText, cMsgs, cLin
+LOCAL nLines
    
    cMsgs := HB_MEMOREAD (StartUpFolder + ALLTRIM ( HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + cFileLanguage), chr(26), ' ')))
    
    AFILL (aMsgs, "XXX")
-   
-   for i := 1 To HMG_LEN ( cMsgs )
+
+#ifdef COMPILE_HMG_UNICODE
+   nLines := HMG_LEN ( cMsgs )
+#else
+   nLines := LEN ( cMsgs )
+#endif
+   for i := 1 To nLines
       cLin := ALLTRIM(memoline ( cMsgs , 254 , i ))
-      nNum := VAL ( HB_ULEFT ( cLin , 3 ) )
+      #ifdef COMPILE_HMG_UNICODE
+         nNum := VAL ( HB_ULEFT ( cLin , 3 ) )
+      #else
+         nNum := VAL ( LEFT ( cLin , 3 ) )
+      #endif
       if nNum > 0
-         cText := ALLTRIM ( HB_USUBSTR ( cLin , 5 , 254 ) )
+         #ifdef COMPILE_HMG_UNICODE
+            cText := ALLTRIM ( HB_USUBSTR ( cLin , 5 , 254 ) )
+         #else
+            cText := ALLTRIM ( SUBSTR ( cLin , 5 , 254 ) )
+         #endif
          aMsgs [ nNum ] := cText
       endif
    next i
