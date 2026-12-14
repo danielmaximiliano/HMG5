@@ -30457,7 +30457,8 @@ Local Project
 Local i
 Local Item
 Local aBlocks := IDE_HbpKeepGet()
-Local nMod := 0
+Local nBlock
+Local cKey
 
       If Empty(ProjectName)
          RETURN
@@ -30465,9 +30466,9 @@ Local nMod := 0
 
 	Project := ''
 	If ! HB_ISARRAY( aBlocks ) .Or. Empty( aBlocks )
-		aBlocks := { {} }
+		aBlocks := { { '', {} } }
 	EndIf
-	AEval( aBlocks[ 1 ], {| c | Project += c + CRLF } )
+	AEval( aBlocks[ 1 ][ 2 ], {| c | Project += c + CRLF } )
 
 	For i := 1 To Project.List_1.ItemCount
 
@@ -30482,9 +30483,12 @@ Local nMod := 0
 			Item := '"' + Item + '"'
 		EndIf
 		Project := Project + Item + CRLF
-		nMod++
-		If nMod + 1 <= Len( aBlocks )
-			AEval( aBlocks[ nMod + 1 ], {| c | Project += c + CRLF } )
+		cKey := HMG_UPPER( ALLTRIM( Item ) )
+		If HB_ULEFT( cKey, 1 ) == '"' .And. HB_URIGHT( cKey, 1 ) == '"'
+			cKey := HB_ULEFT( HB_URIGHT( cKey, HMG_LEN( cKey ) - 1 ), HMG_LEN( cKey ) - 2 )
+		EndIf
+		If ( nBlock := AScan( aBlocks, {| a | Len( a ) >= 2 .And. HMG_UPPER( ALLTRIM( a[ 1 ] ) ) == cKey } ) ) > 0
+			AEval( aBlocks[ nBlock ][ 2 ], {| c | Project += c + CRLF } )
 		EndIf
 
 	Next i
@@ -31475,7 +31479,9 @@ Local cReport := ''
 
 	cReport := cReport + 'END REPORT' + CRLF
 
-	SaveString ( cFileName , cReport )
+	If ! IDE_SaveGenerated( cFileName, cReport )
+		RETURN
+	EndIf
 
 RETURN
 
@@ -31548,14 +31554,18 @@ Local lRetVal := .T.
 		If File ( Result )
 
 			If MsgYesNo ( Result + ' ' + aMsgs [ 227 ] )
-				SaveString ( Result , cFormContent  )
+				If ! IDE_SaveGenerated( Result, cFormContent )
+					RETURN (.F.)
+				EndIf
 			Else
 				RETURN (.F.)
 			EndIf
 
 		Else
 
-			SaveString ( Result , cFormContent )
+			If ! IDE_SaveGenerated( Result, cFormContent )
+				RETURN (.F.)
+			EndIf
 
 		EndIf
 
@@ -31571,7 +31581,9 @@ Local lRetVal := .T.
 
 			If MsgYesNo ( Result + ' ' + aMsgs [ 227 ] )
 
-				SaveString ( Result , cFormContent )
+				If ! IDE_SaveGenerated( Result, cFormContent )
+					RETURN (.F.)
+				EndIf
 	
 			Else
 
@@ -31581,7 +31593,9 @@ Local lRetVal := .T.
 
 		Else
 
-			SaveString ( Result , cFormContent )
+			If ! IDE_SaveGenerated( Result, cFormContent )
+				RETURN (.F.)
+			EndIf
 
 		EndIf
 
@@ -40011,16 +40025,21 @@ LOCAL xLog
 LOCAL tStart, tExe
 LOCAL cBatchParams := ''
 Local cOption := ' /n '
+Local cParam
 
    cParams := hb_defaultValue ( cParams, '' )
    /* build64.bat accepts /d and /c. The legacy /r,/i,/cr,/ci
       selectors are IDE modes; do not pass them to the batch parser. */
-   IF HB_UAT ( '/d', Lower ( cParams ) ) > 0
-      cBatchParams += ' /d'
-   ENDIF
-   IF HB_UAT ( '/c', Lower ( cParams ) ) > 0
-      cBatchParams += ' /c'
-   ENDIF
+   FOR EACH cParam IN hb_ATokens( AllTrim( cParams ), ' ' )
+      SWITCH Lower( AllTrim( cParam ) )
+      CASE '/d'
+         cBatchParams += ' /d'
+         EXIT
+      CASE '/c'
+         cBatchParams += ' /c'
+         EXIT
+      ENDSWITCH
+   NEXT
 
 // April, 2016
 //DisableProcessWindowsGhosting ()
@@ -42559,6 +42578,13 @@ FUNCTION SaveString ( cFileName , cString, lUTF8 )
    lUTF8 := NIL
 RETURN HB_MEMOWRIT ( cFileName, cString )
 
+STATIC FUNCTION IDE_SaveGenerated( cFileName, cString )
+   IF ! SaveString( cFileName, cString )
+      MsgStop( 'No se pudo guardar:' + CRLF + cFileName, 'HMG-IDE' )
+      RETURN .F.
+   ENDIF
+RETURN .T.
+
 /*
 	nOutfile := FCREATE( cFileName , FC_NORMAL)
    
@@ -44666,7 +44692,9 @@ Local i, item
 	cModule += '' + CRLF
 	cModule += 'RETURN Nil' + CRLF
 
-	SaveString ( cFileName , cModule )
+	If ! IDE_SaveGenerated( cFileName, cModule )
+		RETURN .f.
+	EndIf
 
 	Project.List_1.AddItem ( cFileName )
 

@@ -54,14 +54,14 @@ FUNCTION IDE_HbpLines( cText )
    NEXT
 RETURN aOut
 
-/* -> { { lines before first module }, { lines after module 1 }, ... } */
+/* -> { { "", lines before first module }, { module, lines after it }, ... } */
 FUNCTION IDE_HbpBlocks( cText )
-   LOCAL aOut := { {} }, cLine
+   LOCAL aOut := { { "", {} } }, cLine
    FOR EACH cLine IN IDE_HbpLines( cText )
       IF IsExt( cLine, ".prg" )
-         AAdd( aOut, {} )
+         AAdd( aOut, { IDE_HbpUnquote( cLine ), {} } )
       ELSE
-         AAdd( aOut[ Len( aOut ) ], cLine )
+         AAdd( aOut[ Len( aOut ) ][ 2 ], cLine )
       ENDIF
    NEXT
 RETURN aOut

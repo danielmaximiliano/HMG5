@@ -231,10 +231,8 @@ STATIC FUNCTION IDE_EdLoad( cFile )
          RETURN 0
       ENDIF
       cBytes := hb_MemoRead( cFile )
-      IF Chr( 0 ) $ cBytes .AND. ! hb_LeftEq( cBytes, Chr( 255 ) + Chr( 254 ) )
-         MsgStop( cFile + CRLF + "is not a text file.", "HMG Code Editor" )
-         RETURN 0
-      ENDIF
+      /* IDEED_SETBYTES performs the encoding/binary decision.  Do not reject
+         UTF-16 BE or BOM-less UTF-16 here merely because it contains NULs. */
       hb_FGetDateTime( cFile, @tTime )
    ENDIF
    hView := IDEED_ADDDOC( s_hHost, hb_FNameNameExt( cFile ) )
