@@ -107,7 +107,11 @@ STATIC PROCEDURE IDE_FC_Load( cHbp )
       IDE_FC.Lst_Forms.AddItem( s_hIdx[ "forms" ][ cF ][ "name" ] + "  (" + hb_ntos( Len( s_hIdx[ "forms" ][ cF ][ "controls" ] ) ) + ")" )
    NEXT
    IDE_FC.Lst_Forms.Value := 1
-   AEval( s_hIdx[ "problems" ], {| a | iif( a[ 3 ] == "E", nErr++, NIL ) } )
+   FOR EACH aP IN s_hIdx[ "problems" ]
+      IF aP[ 3 ] == "E"
+         nErr++
+      ENDIF
+   NEXT
 
    IDE_FC.Title := "Forms and Controls - " + hb_FNameNameExt( cHbp )
    IDE_FC.Lbl_Summary.Value := hb_ntos( Len( s_hIdx[ "files" ] ) ) + " files, " + hb_ntos( Len( aForms ) ) + " forms, " + ;
