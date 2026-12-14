@@ -1336,19 +1336,18 @@ RETURN
 PROCEDURE LOAD_LANGUAGE_MESSAGE()
 //-------------------------------------------
 LOCAL i, nNum, cText, cMsgs, cLin
-LOCAL nLines
+LOCAL nLines, cLangName, cLangFile, aLangLines
    
-   cMsgs := HB_MEMOREAD (StartUpFolder + ALLTRIM ( HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + cFileLanguage), chr(26), ' ')))
+   cLangName := ALLTRIM ( HB_UTF8STRTRAN ( HB_MEMOREAD ( StartUpFolder + cFileLanguage ), chr(26), ' ' ) )
+   cLangFile := StartUpFolder + cLangName
+   cMsgs := HB_MEMOREAD ( cLangFile )
    
    AFILL (aMsgs, "XXX")
-
-#ifdef COMPILE_HMG_UNICODE
-   nLines := HMG_LEN ( cMsgs )
-#else
-   nLines := LEN ( cMsgs )
-#endif
+   cMsgs := STRTRAN ( cMsgs, CHR(13), '' )
+   aLangLines := HB_ATOKENS ( cMsgs, CHR(10), .T. )
+   nLines := HMG_LEN ( aLangLines )
    for i := 1 To nLines
-      cLin := ALLTRIM(memoline ( cMsgs , 254 , i ))
+      cLin := ALLTRIM ( aLangLines [ i ] )
       #ifdef COMPILE_HMG_UNICODE
          nNum := VAL ( HB_ULEFT ( cLin , 3 ) )
       #else
