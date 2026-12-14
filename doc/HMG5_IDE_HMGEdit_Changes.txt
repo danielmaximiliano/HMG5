@@ -1,0 +1,86 @@
+HMG5 IDE AND HMGEDIT - MAINTENANCE SUMMARY
+===========================================
+
+This document summarizes the maintenance work applied to the HMG5 IDE and
+HMGEdit during the 2026 reliability and compatibility pass.
+
+1. BUILD AND SAVE RELIABILITY
+
+- SaveString() now reports HB_MEMOWRIT() failures.
+- Project and form saves report locked, read-only and unavailable files.
+- Generated forms, reports and new modules use checked save operations.
+- Temporary .hbp files are checked before a build starts.
+- Stale error.log files are removed before build validation.
+- An executable is launched only when its timestamp belongs to the current
+  build.
+- Debug builds no longer receive a duplicate /d switch.
+- /cr and /ci are not confused with the exact /c console switch.
+
+2. BUILT-IN EDITOR
+
+- Closing the editor respects Cancel and keeps unsaved buffers open.
+- Ctrl+S saves only the current document; Ctrl+Shift+S saves all documents.
+- Ctrl+Space is ignored safely when no document is active.
+- Completion words are cached while the current word is being typed.
+- Completion caches are released when documents are loaded or closed.
+- Diagnostic statistics use bounded snprintf() handling.
+- The editor self-test now counts PASS and FAIL results correctly.
+
+3. ENCODING AND LINE ENDINGS
+
+- UTF-8 conversion offers UTF-8 with BOM when ANSI cannot represent a
+  character.
+- UTF-16 little endian and big endian files are recognized with or without a
+  BOM.
+- The Harbour loader no longer rejects valid UTF-16 files because of NUL
+  bytes before the native decoder examines them.
+- Original UTF-16 byte order is preserved when saving.
+- CRLF, LF and CR line-ending styles are detected and retained.
+
+4. PROJECTS AND PATHS
+
+- Project modules with spaces in their names are indexed correctly.
+- Recent projects opened without the .hbp extension are normalized correctly.
+- Help documents open correctly when the installation path contains spaces.
+- .hbp comments, options, blank lines and auxiliary entries retain their
+  relative position around modules.
+- Preserved .hbp blocks are matched by module name, so sorting the project
+  list cannot attach a block to another module.
+
+5. DIAGNOSTICS AND FORMS
+
+- Forms and Controls counts only real errors; warnings remain visible but are
+  not included in the error count.
+- The grid self-test no longer produces ambiguous Harbour variable warnings.
+- Report preview pumps GUI events and has a real 60-second timeout.
+
+6. ANSI AND UNICODE VARIANTS
+
+The same sources build both character-set variants:
+
+- IDE.exe             - Unicode default IDE
+- IDE_ANSI.exe        - ANSI IDE
+- HMGEdit.exe         - Unicode editor
+- HMGEdit_ANSI.exe    - ANSI editor
+- libhmg-64.a         - Unicode HMG library
+- libhmg-64_ansi.a    - ANSI HMG library
+
+The build scripts restore the Unicode configuration as the active default
+after producing the ANSI variants.
+
+7. VERIFICATION
+
+BuildIDE.bat was used to rebuild IDE.exe and HMGEdit.exe. BuildIDEAnsiOnly.bat
+was used for the ANSI pair. BuildIDEVariants.bat rebuilt both libraries and
+both IDE variants successfully.
+
+The final published installer is HMG5-5.2.3-NoToolchain.exe.
+
+Latest maintenance commits include:
+
+- 3d060a3  Address verification audit findings
+- 06de130  Finalize checked generated saves
+- 606fe40  Publish HMG5 5.2.3 installer
+
+The source tree remains compatible with projects using paths, project names
+and Harbour modules containing spaces.
