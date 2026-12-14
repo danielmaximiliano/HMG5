@@ -1345,7 +1345,7 @@ LOCAL nLines, cLangName, cLangFile, aLangLines
    AFILL (aMsgs, "XXX")
    cMsgs := STRTRAN ( cMsgs, CHR(13), '' )
    aLangLines := HB_ATOKENS ( cMsgs, CHR(10), .T. )
-   nLines := HMG_LEN ( aLangLines )
+   nLines := LEN ( aLangLines )
    for i := 1 To nLines
       cLin := ALLTRIM ( aLangLines [ i ] )
       #ifdef COMPILE_HMG_UNICODE
