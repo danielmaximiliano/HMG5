@@ -1336,29 +1336,16 @@ RETURN
 PROCEDURE LOAD_LANGUAGE_MESSAGE()
 //-------------------------------------------
 LOCAL i, nNum, cText, cMsgs, cLin
-LOCAL nLines, cLangName, cLangFile, aLangLines
-   
-   cLangName := ALLTRIM ( HB_UTF8STRTRAN ( HB_MEMOREAD ( StartUpFolder + cFileLanguage ), chr(26), ' ' ) )
-   cLangFile := StartUpFolder + cLangName
-   cMsgs := HB_MEMOREAD ( cLangFile )
-   
+
+   cMsgs := HB_MEMOREAD (StartUpFolder + ALLTRIM ( HB_UTF8STRTRAN (HB_MEMOREAD (StartUpFolder + cFileLanguage), chr(26), ' ')))
+
    AFILL (aMsgs, "XXX")
-   cMsgs := STRTRAN ( cMsgs, CHR(13), '' )
-   aLangLines := HB_ATOKENS ( cMsgs, CHR(10), .T. )
-   nLines := LEN ( aLangLines )
-   for i := 1 To nLines
-      cLin := ALLTRIM ( aLangLines [ i ] )
-      #ifdef COMPILE_HMG_UNICODE
-         nNum := VAL ( HB_ULEFT ( cLin , 3 ) )
-      #else
-         nNum := VAL ( LEFT ( cLin , 3 ) )
-      #endif
+
+   for i := 1 To HMG_LEN ( cMsgs )
+      cLin := ALLTRIM(memoline ( cMsgs , 254 , i ))
+      nNum := VAL ( HB_ULEFT ( cLin , 3 ) )
       if nNum > 0
-         #ifdef COMPILE_HMG_UNICODE
-            cText := ALLTRIM ( HB_USUBSTR ( cLin , 5 , 254 ) )
-         #else
-            cText := ALLTRIM ( SUBSTR ( cLin , 5 , 254 ) )
-         #endif
+         cText := ALLTRIM ( HB_USUBSTR ( cLin , 5 , 254 ) )
          aMsgs [ nNum ] := cText
       endif
    next i

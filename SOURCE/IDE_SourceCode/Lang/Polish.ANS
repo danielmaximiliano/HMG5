@@ -1,8 +1,8 @@
 001 Nowy Projekt
 002 OtwÛrz Projekt
 003 Zamknij Project
-004 Zapisz formatkÍ
-005 Zamknij formatkÍ
+004 Zapisz formatke
+005 Zamknij formatke
 006 Wyjúcie
 007 UsuÒ
 008 KolejnoúÊ kontrolek
@@ -15,7 +15,7 @@
 015 Notify Menu
 016 SplitBox
 017 Podglπd
-018 Kod èürÛd≥owy formatki
+018 Kod èrÛd≥owy Formatki
 019 Projekt
 020 HMG Reference
 021 Uruchom
@@ -24,11 +24,11 @@
 024 Nowa formatka
 025 Dodaj formatkÍ
 026 Nowy modu≥
-027 Importuj plik
+027 Import File
 028 Nowy raport
-029 Odúwieø okno projektu
-030 Edytuj plik
-031 UsuÒ plik
+029 Refresh Project Window
+030 Edit File
+031 Delete File
 032 Ustaw Modu≥ jako g≥Ûwny
 033 NarzÍdzia
 034 Kreatorzy
@@ -205,7 +205,7 @@
 205 Folder projektu: 
 206 Folder HMG: 
 207 Dodatkowe biblioteki: 
-208 úcieøka dodatkowych plikÛw Include: 
+208 åcieøka dodatkowych plikÛw Include: 
 209 Typ kompilacji: 
 210 Informacje Debuggera:
 211 Tak
@@ -269,7 +269,7 @@
 270 UsuÒ pole
 271 UsuÒ wszystkie pola
 272 Dodaj w≥asne pole lub wyraøenie
-273 UsuÒ w≥asne pole lub wyraøenie
+273 Remove a custom field or expression
 274 Sumuj pole uøytkownika: tylko pojedyncze pola tabeli mogπ byÊ sumowane. KontynuowaÊ?
 275 To nie jest pole uøytkownika ani wyraøenie. Uøyj przycisku [<] aby usunπÊ
 276 Edytuj format pola
@@ -292,4 +292,4 @@
 293 Dodaj Pole
 294 UsuÒ Pole
 295 Zapisz
-296 BROWSE jest kontrolkπ nie rozwijanπ, zastÍpowanπ przez GRID. Niemniej czasem lepiej siÍ sprawdza. Chcesz jej uøyÊ?
+296 BROWSE is a compatibility (obsolete) control and therefore not recommended. It is superseded by the GRID control. Do you want to use it anyway?
