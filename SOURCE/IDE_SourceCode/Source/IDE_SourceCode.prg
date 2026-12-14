@@ -27276,8 +27276,11 @@ Local b
 			OpenFormName := ALLTRIM(OpenFormName) + '.fmg'
 		EndIf
 
-		SaveString ( OpenFormName , Code )
-		DesignFormModified := .F.
+		If ! SaveString ( OpenFormName , Code )
+			MsgStop ( 'No se pudo guardar:' + CRLF + OpenFormName , 'HMG-IDE' )
+		Else
+			DesignFormModified := .F.
+		EndIf
 
 	EndIf
 
@@ -30477,7 +30480,10 @@ Local Item
 
 	AEval( IDE_HbpKeepGet(), {| c | Project += c + CRLF } )   // HMG5 5.2
 
-	SaveString ( ProjectName , Project )
+	If ! SaveString ( ProjectName , Project )
+		MsgStop ( 'No se pudo guardar el proyecto:' + CRLF + ProjectName , 'HMG-IDE' )
+		RETURN
+	EndIf
 
 	SaveResources()
 
@@ -42523,12 +42529,10 @@ Local cReport
 RETURN
 
 *-----------------------------------------------------------------------------*
-PROCEDURE SaveString ( cFileName , cString, lUTF8 )
+FUNCTION SaveString ( cFileName , cString, lUTF8 )
 *-----------------------------------------------------------------------------*
- Local nOutfile := NIL
    lUTF8 := NIL
-   
-   HB_MEMOWRIT (cFileName, cString)
+RETURN HB_MEMOWRIT ( cFileName, cString )
 
 /*
 	nOutfile := FCREATE( cFileName , FC_NORMAL)
@@ -42543,8 +42547,6 @@ PROCEDURE SaveString ( cFileName , cString, lUTF8 )
 
         FCLOSE(nOutfile)
 */
-RETURN
-
 *-----------------------------------------------------------------------------*
 FUNCTION GetPaperSize()
 *-----------------------------------------------------------------------------*
